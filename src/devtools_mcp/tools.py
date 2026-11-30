@@ -23,6 +23,13 @@ class RegexMatch(TypedDict):
     end: int
 
 
+class WordFreq(TypedDict):
+    """Word frequency information."""
+
+    word: str
+    count: int
+
+
 def char_count(text: str) -> int:
     """Return the number of characters in ``text`` (including spaces and newlines)."""
     return len(text)
@@ -446,3 +453,20 @@ def levenshtein_distance(text1: str, text2: str) -> int:
                 curr[j] = 1 + min(prev[j], curr[j - 1], prev[j - 1])
         prev = curr
     return prev[n]
+
+
+def word_frequency(text: str) -> list[WordFreq]:
+    """Count frequency of each word in text (case-insensitive).
+
+    Returns a list of word frequency objects sorted by count (descending),
+    then alphabetically by word for ties.
+    """
+    words = text.lower().split()
+    freq: dict[str, int] = {}
+    for word in words:
+        freq[word] = freq.get(word, 0) + 1
+
+    return sorted(
+        [WordFreq(word=w, count=c) for w, c in freq.items()],
+        key=lambda x: (-x["count"], x["word"]),
+    )

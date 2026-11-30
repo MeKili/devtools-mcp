@@ -300,6 +300,16 @@ def levenshtein_distance(text1: str, text2: str) -> int:
     return tools.levenshtein_distance(text1, text2)
 
 
+@mcp.tool()
+def word_frequency(text: str) -> list[tools.WordFreq]:
+    """Count frequency of each word in text (case-insensitive).
+
+    Returns a list of word frequency objects sorted by count (descending),
+    then alphabetically by word for ties.
+    """
+    return tools.word_frequency(text)
+
+
 def main() -> None:
     """Run the MCP server over stdio."""
     mcp.run()

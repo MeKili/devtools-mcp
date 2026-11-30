@@ -49,6 +49,7 @@ from devtools_mcp.tools import (
     url_encode,
     uuid4_str,
     word_count,
+    word_frequency,
 )
 
 
@@ -1216,3 +1217,79 @@ def test_levenshtein_distance_case_sensitive() -> None:
 def test_levenshtein_distance_unicode() -> None:
     assert levenshtein_distance("café", "cafe") == 1
     assert levenshtein_distance("naïve", "naive") == 1
+
+
+def test_word_frequency_basic() -> None:
+    result = word_frequency("hello world hello")
+    assert len(result) == 2
+    assert result[0]["word"] == "hello"
+    assert result[0]["count"] == 2
+    assert result[1]["word"] == "world"
+    assert result[1]["count"] == 1
+
+
+def test_word_frequency_case_insensitive() -> None:
+    result = word_frequency("Hello HELLO hello")
+    assert len(result) == 1
+    assert result[0]["word"] == "hello"
+    assert result[0]["count"] == 3
+
+
+def test_word_frequency_empty() -> None:
+    result = word_frequency("")
+    assert result == []
+
+
+def test_word_frequency_single_word() -> None:
+    result = word_frequency("hello")
+    assert len(result) == 1
+    assert result[0]["word"] == "hello"
+    assert result[0]["count"] == 1
+
+
+def test_word_frequency_multiple_repeats() -> None:
+    result = word_frequency("a a a b b c")
+    assert len(result) == 3
+    assert result[0]["word"] == "a"
+    assert result[0]["count"] == 3
+    assert result[1]["word"] == "b"
+    assert result[1]["count"] == 2
+    assert result[2]["word"] == "c"
+    assert result[2]["count"] == 1
+
+
+def test_word_frequency_sorted_by_count() -> None:
+    result = word_frequency("zebra apple zebra banana apple apple")
+    assert result[0]["word"] == "apple"
+    assert result[0]["count"] == 3
+    assert result[1]["word"] == "zebra"
+    assert result[1]["count"] == 2
+    assert result[2]["word"] == "banana"
+    assert result[2]["count"] == 1
+
+
+def test_word_frequency_tie_alphabetical() -> None:
+    result = word_frequency("dog cat dog cat")
+    assert len(result) == 2
+    assert result[0]["word"] == "cat"
+    assert result[0]["count"] == 2
+    assert result[1]["word"] == "dog"
+    assert result[1]["count"] == 2
+
+
+def test_word_frequency_multiple_spaces() -> None:
+    result = word_frequency("hello   world   hello")
+    assert len(result) == 2
+    assert result[0]["word"] == "hello"
+    assert result[0]["count"] == 2
+    assert result[1]["word"] == "world"
+    assert result[1]["count"] == 1
+
+
+def test_word_frequency_newlines() -> None:
+    result = word_frequency("hello\nworld\nhello")
+    assert len(result) == 2
+    assert result[0]["word"] == "hello"
+    assert result[0]["count"] == 2
+    assert result[1]["word"] == "world"
+    assert result[1]["count"] == 1
