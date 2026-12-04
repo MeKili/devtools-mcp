@@ -9,6 +9,7 @@ from devtools_mcp.tools import (
     count_substring,
     crc32_hex,
     dedent,
+    format_bytes,
     from_base32,
     from_base64,
     hex_to_text,
@@ -1293,3 +1294,51 @@ def test_word_frequency_newlines() -> None:
     assert result[0]["count"] == 2
     assert result[1]["word"] == "world"
     assert result[1]["count"] == 1
+
+
+def test_format_bytes_zero() -> None:
+    assert format_bytes(0) == "0.00 B"
+
+
+def test_format_bytes_bytes() -> None:
+    assert format_bytes(1) == "1.00 B"
+    assert format_bytes(512) == "512.00 B"
+    assert format_bytes(1023) == "1023.00 B"
+
+
+def test_format_bytes_kilobytes() -> None:
+    assert format_bytes(1024) == "1.00 KB"
+    assert format_bytes(2048) == "2.00 KB"
+    assert format_bytes(1536) == "1.50 KB"
+
+
+def test_format_bytes_megabytes() -> None:
+    assert format_bytes(1024 * 1024) == "1.00 MB"
+    assert format_bytes(5 * 1024 * 1024) == "5.00 MB"
+
+
+def test_format_bytes_gigabytes() -> None:
+    assert format_bytes(1024 * 1024 * 1024) == "1.00 GB"
+    assert format_bytes(2 * 1024 * 1024 * 1024) == "2.00 GB"
+
+
+def test_format_bytes_terabytes() -> None:
+    assert format_bytes(1024 * 1024 * 1024 * 1024) == "1.00 TB"
+
+
+def test_format_bytes_petabytes() -> None:
+    assert format_bytes(1024 * 1024 * 1024 * 1024 * 1024) == "1.00 PB"
+
+
+def test_format_bytes_precision() -> None:
+    assert format_bytes(1536, precision=1) == "1.5 KB"
+    assert format_bytes(1536, precision=0) == "2 KB"
+    assert format_bytes(1536, precision=3) == "1.500 KB"
+
+
+def test_format_bytes_negative() -> None:
+    try:
+        format_bytes(-1)
+        raise AssertionError("Should raise ValueError")
+    except ValueError:
+        pass

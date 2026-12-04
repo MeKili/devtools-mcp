@@ -470,3 +470,23 @@ def word_frequency(text: str) -> list[WordFreq]:
         [WordFreq(word=w, count=c) for w, c in freq.items()],
         key=lambda x: (-x["count"], x["word"]),
     )
+
+
+def format_bytes(size_bytes: int, precision: int = 2) -> str:
+    """Format bytes as human-readable size (B, KB, MB, GB, TB, PB).
+
+    Takes a size in bytes and returns a formatted string with appropriate unit.
+    Precision controls decimal places (default 2).
+    """
+    if size_bytes < 0:
+        raise ValueError("size_bytes must be non-negative")
+
+    units = ["B", "KB", "MB", "GB", "TB", "PB"]
+    size = float(size_bytes)
+
+    for unit in units:
+        if size < 1024.0:
+            return f"{size:.{precision}f} {unit}"
+        size /= 1024.0
+
+    return f"{size:.{precision}f} EB"

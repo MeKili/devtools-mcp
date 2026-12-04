@@ -310,6 +310,15 @@ def word_frequency(text: str) -> list[tools.WordFreq]:
     return tools.word_frequency(text)
 
 
+@mcp.tool()
+def format_bytes(size_bytes: int, precision: int = 2) -> str:
+    """Format bytes as human-readable size (B, KB, MB, GB, TB, PB, EB).
+
+    Takes a size in bytes and returns a formatted string with appropriate unit.
+    """
+    return tools.format_bytes(size_bytes, precision=precision)
+
+
 def main() -> None:
     """Run the MCP server over stdio."""
     mcp.run()
