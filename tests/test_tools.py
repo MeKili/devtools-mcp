@@ -3,6 +3,7 @@
 import re
 
 from devtools_mcp.tools import (
+    ascii_codes_to_text,
     binary_to_text,
     capitalize_words,
     char_count,
@@ -35,6 +36,7 @@ from devtools_mcp.tools import (
     sort_lines,
     split_string,
     string_replace,
+    text_to_ascii_codes,
     text_to_binary,
     text_to_hex,
     to_base32,
@@ -1342,3 +1344,76 @@ def test_format_bytes_negative() -> None:
         raise AssertionError("Should raise ValueError")
     except ValueError:
         pass
+
+
+def test_text_to_ascii_codes_basic() -> None:
+    assert text_to_ascii_codes("abc") == [97, 98, 99]
+    assert text_to_ascii_codes("hello") == [104, 101, 108, 108, 111]
+    assert text_to_ascii_codes("") == []
+
+
+def test_text_to_ascii_codes_numbers() -> None:
+    assert text_to_ascii_codes("123") == [49, 50, 51]
+    assert text_to_ascii_codes("0") == [48]
+
+
+def test_text_to_ascii_codes_special_chars() -> None:
+    assert text_to_ascii_codes("!@#") == [33, 64, 35]
+    assert text_to_ascii_codes(" ") == [32]
+    assert text_to_ascii_codes("\n") == [10]
+    assert text_to_ascii_codes("\t") == [9]
+
+
+def test_text_to_ascii_codes_unicode() -> None:
+    assert text_to_ascii_codes("café") == [99, 97, 102, 233]
+    assert text_to_ascii_codes("🎉") == [127881]
+
+
+def test_text_to_ascii_codes_mixed() -> None:
+    result = text_to_ascii_codes("A1!")
+    assert result == [65, 49, 33]
+
+
+def test_ascii_codes_to_text_basic() -> None:
+    assert ascii_codes_to_text([97, 98, 99]) == "abc"
+    assert ascii_codes_to_text([104, 101, 108, 108, 111]) == "hello"
+    assert ascii_codes_to_text([]) == ""
+
+
+def test_ascii_codes_to_text_numbers() -> None:
+    assert ascii_codes_to_text([49, 50, 51]) == "123"
+    assert ascii_codes_to_text([48]) == "0"
+
+
+def test_ascii_codes_to_text_special_chars() -> None:
+    assert ascii_codes_to_text([33, 64, 35]) == "!@#"
+    assert ascii_codes_to_text([32]) == " "
+    assert ascii_codes_to_text([10]) == "\n"
+    assert ascii_codes_to_text([9]) == "\t"
+
+
+def test_ascii_codes_to_text_unicode() -> None:
+    assert ascii_codes_to_text([99, 97, 102, 233]) == "café"
+    assert ascii_codes_to_text([127881]) == "🎉"
+
+
+def test_ascii_codes_to_text_mixed() -> None:
+    result = ascii_codes_to_text([65, 49, 33])
+    assert result == "A1!"
+
+
+def test_text_ascii_codes_roundtrip() -> None:
+    text = "Hello World 123!"
+    assert ascii_codes_to_text(text_to_ascii_codes(text)) == text
+
+
+def test_text_ascii_codes_roundtrip_unicode() -> None:
+    text = "café naïve 🎉"
+    assert ascii_codes_to_text(text_to_ascii_codes(text)) == text
+
+
+def test_ascii_codes_to_text_invalid() -> None:
+    import pytest
+
+    with pytest.raises(ValueError):
+        ascii_codes_to_text([999999999])

@@ -490,3 +490,22 @@ def format_bytes(size_bytes: int, precision: int = 2) -> str:
         size /= 1024.0
 
     return f"{size:.{precision}f} EB"
+
+
+def text_to_ascii_codes(text: str) -> list[int]:
+    """Convert text to a list of Unicode code points.
+
+    Each character is converted to its Unicode code point (0-based integer).
+    """
+    return [ord(char) for char in text]
+
+
+def ascii_codes_to_text(codes: list[int]) -> str:
+    """Convert a list of Unicode code points back to text.
+
+    Raises ValueError if any code is invalid (negative or beyond valid Unicode range).
+    """
+    try:
+        return "".join(chr(code) for code in codes)
+    except (ValueError, OverflowError) as e:
+        raise ValueError(f"Invalid Unicode code point: {e}") from e

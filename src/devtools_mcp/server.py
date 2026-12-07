@@ -319,6 +319,18 @@ def format_bytes(size_bytes: int, precision: int = 2) -> str:
     return tools.format_bytes(size_bytes, precision=precision)
 
 
+@mcp.tool()
+def text_to_ascii_codes(text: str) -> list[int]:
+    """Convert text to a list of Unicode code points."""
+    return tools.text_to_ascii_codes(text)
+
+
+@mcp.tool()
+def ascii_codes_to_text(codes: list[int]) -> str:
+    """Convert a list of Unicode code points back to text."""
+    return tools.ascii_codes_to_text(codes)
+
+
 def main() -> None:
     """Run the MCP server over stdio."""
     mcp.run()
