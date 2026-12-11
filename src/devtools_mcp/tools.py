@@ -509,3 +509,18 @@ def ascii_codes_to_text(codes: list[int]) -> str:
         return "".join(chr(code) for code in codes)
     except (ValueError, OverflowError) as e:
         raise ValueError(f"Invalid Unicode code point: {e}") from e
+
+
+def strip_ansi_codes(text: str) -> str:
+    """Remove ANSI escape sequences (color, styling, cursor control) from text.
+
+    Strips all ANSI escape codes that follow the pattern ESC[...m or ESC]...BEL.
+    Useful for cleaning terminal output and log files.
+    """
+    # Remove CSI sequences: ESC[ followed by digits/semicolons/? and ending with a letter
+    text = re.sub(r"\x1b\[[0-9;?]*[a-zA-Z]", "", text)
+    # Remove OSC sequences: ESC]...BEL (like URLs, titles)
+    text = re.sub(r"\x1b\].*?\x07", "", text)
+    # Remove ST sequences: ESC\ alternative ending for OSC
+    text = re.sub(r"\x1b\\", "", text)
+    return text

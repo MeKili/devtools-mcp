@@ -331,6 +331,15 @@ def ascii_codes_to_text(codes: list[int]) -> str:
     return tools.ascii_codes_to_text(codes)
 
 
+@mcp.tool()
+def strip_ansi_codes(text: str) -> str:
+    """Remove ANSI escape sequences (color, styling, cursor control) from text.
+
+    Useful for cleaning terminal output and log files.
+    """
+    return tools.strip_ansi_codes(text)
+
+
 def main() -> None:
     """Run the MCP server over stdio."""
     mcp.run()

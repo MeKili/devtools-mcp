@@ -36,6 +36,7 @@ from devtools_mcp.tools import (
     sort_lines,
     split_string,
     string_replace,
+    strip_ansi_codes,
     text_to_ascii_codes,
     text_to_binary,
     text_to_hex,
@@ -1417,3 +1418,49 @@ def test_ascii_codes_to_text_invalid() -> None:
 
     with pytest.raises(ValueError):
         ascii_codes_to_text([999999999])
+
+
+def test_strip_ansi_codes_basic() -> None:
+    # Red text
+    assert strip_ansi_codes("\x1b[31mHello\x1b[0m") == "Hello"
+    # Bold
+    assert strip_ansi_codes("\x1b[1mBold\x1b[0m") == "Bold"
+
+
+def test_strip_ansi_codes_no_codes() -> None:
+    text = "Plain text"
+    assert strip_ansi_codes(text) == text
+
+
+def test_strip_ansi_codes_empty() -> None:
+    assert strip_ansi_codes("") == ""
+
+
+def test_strip_ansi_codes_multiple() -> None:
+    # Multiple escape codes
+    text = "\x1b[32mGreen\x1b[0m \x1b[1;31mBold Red\x1b[0m"
+    assert strip_ansi_codes(text) == "Green Bold Red"
+
+
+def test_strip_ansi_codes_colors_and_styles() -> None:
+    # Foreground, background, bold
+    text = "\x1b[1;32;40mBold Green on Black\x1b[0m"
+    assert strip_ansi_codes(text) == "Bold Green on Black"
+
+
+def test_strip_ansi_codes_cursor_movement() -> None:
+    # Cursor movement codes (CSI sequences with letters)
+    text = "Line1\x1b[2JLine2"  # Clear screen and move
+    assert strip_ansi_codes(text) == "Line1Line2"
+
+
+def test_strip_ansi_codes_question_mark() -> None:
+    # Private mode sequences with ?
+    text = "\x1b[?25hVisible"  # Show cursor
+    assert strip_ansi_codes(text) == "Visible"
+
+
+def test_strip_ansi_codes_osc_sequences() -> None:
+    # OSC (Operating System Command) sequences
+    text = "Title: \x1b]0;My Title\x07 Content"
+    assert strip_ansi_codes(text) == "Title:  Content"
