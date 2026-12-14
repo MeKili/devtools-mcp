@@ -340,6 +340,42 @@ def strip_ansi_codes(text: str) -> str:
     return tools.strip_ansi_codes(text)
 
 
+@mcp.tool()
+def int_to_binary(n: int) -> str:
+    """Convert an integer to its binary representation."""
+    return tools.int_to_binary(n)
+
+
+@mcp.tool()
+def int_to_octal(n: int) -> str:
+    """Convert an integer to its octal representation."""
+    return tools.int_to_octal(n)
+
+
+@mcp.tool()
+def int_to_hex(n: int) -> str:
+    """Convert an integer to its lowercase hexadecimal representation."""
+    return tools.int_to_hex(n)
+
+
+@mcp.tool()
+def binary_to_int(s: str) -> int:
+    """Convert a binary string to an integer."""
+    return tools.binary_to_int(s)
+
+
+@mcp.tool()
+def octal_to_int(s: str) -> int:
+    """Convert an octal string to an integer."""
+    return tools.octal_to_int(s)
+
+
+@mcp.tool()
+def hex_to_int(s: str) -> int:
+    """Convert a hexadecimal string to an integer."""
+    return tools.hex_to_int(s)
+
+
 def main() -> None:
     """Run the MCP server over stdio."""
     mcp.run()

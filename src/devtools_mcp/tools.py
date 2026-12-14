@@ -524,3 +524,70 @@ def strip_ansi_codes(text: str) -> str:
     # Remove ST sequences: ESC\ alternative ending for OSC
     text = re.sub(r"\x1b\\", "", text)
     return text
+
+
+def int_to_binary(n: int) -> str:
+    """Convert an integer to its binary representation (without '0b' prefix)."""
+    return bin(n)[2:] if n >= 0 else "-" + bin(n)[3:]
+
+
+def int_to_octal(n: int) -> str:
+    """Convert an integer to its octal representation (without '0o' prefix)."""
+    return oct(n)[2:] if n >= 0 else "-" + oct(n)[3:]
+
+
+def int_to_hex(n: int) -> str:
+    """Convert an integer to its lowercase hexadecimal representation (without '0x' prefix)."""
+    return hex(n)[2:] if n >= 0 else "-" + hex(n)[3:]
+
+
+def binary_to_int(s: str) -> int:
+    """Convert a binary string to an integer.
+
+    Accepts strings with or without '0b' prefix, with optional leading minus sign.
+    Raises ValueError if the input is not a valid binary string.
+    """
+    try:
+        s = s.strip()
+        if s.startswith(("-0b", "+0b")):
+            return int(s[1:], 2) if s[0] == "+" else -int(s[1:], 2)
+        if s.startswith(("-", "+")):
+            return int(s, 2)
+        return int(s, 2)
+    except ValueError as e:
+        raise ValueError(f"Invalid binary string: {s}") from e
+
+
+def octal_to_int(s: str) -> int:
+    """Convert an octal string to an integer.
+
+    Accepts strings with or without '0o' prefix, with optional leading minus sign.
+    Raises ValueError if the input is not a valid octal string.
+    """
+    try:
+        s = s.strip()
+        if s.startswith(("-0o", "+0o")):
+            return int(s[1:], 8) if s[0] == "+" else -int(s[1:], 8)
+        if s.startswith(("-", "+")):
+            return int(s, 8)
+        return int(s, 8)
+    except ValueError as e:
+        raise ValueError(f"Invalid octal string: {s}") from e
+
+
+def hex_to_int(s: str) -> int:
+    """Convert a hexadecimal string to an integer.
+
+    Accepts strings with or without '0x' prefix, with optional leading minus sign.
+    Case-insensitive (accepts both lowercase and uppercase hex digits).
+    Raises ValueError if the input is not a valid hexadecimal string.
+    """
+    try:
+        s = s.strip()
+        if s.startswith(("-0x", "+0x", "-0X", "+0X")):
+            return int(s[1:], 16) if s[0] == "+" else -int(s[1:], 16)
+        if s.startswith(("-", "+")):
+            return int(s, 16)
+        return int(s, 16)
+    except ValueError as e:
+        raise ValueError(f"Invalid hexadecimal string: {s}") from e

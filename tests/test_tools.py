@@ -4,6 +4,7 @@ import re
 
 from devtools_mcp.tools import (
     ascii_codes_to_text,
+    binary_to_int,
     binary_to_text,
     capitalize_words,
     char_count,
@@ -13,10 +14,14 @@ from devtools_mcp.tools import (
     format_bytes,
     from_base32,
     from_base64,
+    hex_to_int,
     hex_to_text,
     html_escape,
     html_unescape,
     indent,
+    int_to_binary,
+    int_to_hex,
+    int_to_octal,
     join_strings,
     json_minify,
     json_pretty_print,
@@ -26,6 +31,7 @@ from devtools_mcp.tools import (
     ltrim_string,
     md5_hex,
     normalize_whitespace,
+    octal_to_int,
     regex_search,
     remove_consecutive_duplicate_lines,
     reverse_string,
@@ -1464,3 +1470,191 @@ def test_strip_ansi_codes_osc_sequences() -> None:
     # OSC (Operating System Command) sequences
     text = "Title: \x1b]0;My Title\x07 Content"
     assert strip_ansi_codes(text) == "Title:  Content"
+
+
+def test_int_to_binary_basic() -> None:
+    assert int_to_binary(0) == "0"
+    assert int_to_binary(1) == "1"
+    assert int_to_binary(10) == "1010"
+    assert int_to_binary(255) == "11111111"
+
+
+def test_int_to_binary_negative() -> None:
+    assert int_to_binary(-1) == "-1"
+    assert int_to_binary(-10) == "-1010"
+    assert int_to_binary(-255) == "-11111111"
+
+
+def test_int_to_binary_powers_of_two() -> None:
+    assert int_to_binary(2) == "10"
+    assert int_to_binary(4) == "100"
+    assert int_to_binary(8) == "1000"
+    assert int_to_binary(16) == "10000"
+
+
+def test_int_to_octal_basic() -> None:
+    assert int_to_octal(0) == "0"
+    assert int_to_octal(8) == "10"
+    assert int_to_octal(10) == "12"
+    assert int_to_octal(64) == "100"
+
+
+def test_int_to_octal_negative() -> None:
+    assert int_to_octal(-1) == "-1"
+    assert int_to_octal(-8) == "-10"
+    assert int_to_octal(-10) == "-12"
+
+
+def test_int_to_octal_powers_of_eight() -> None:
+    assert int_to_octal(1) == "1"
+    assert int_to_octal(8) == "10"
+    assert int_to_octal(64) == "100"
+    assert int_to_octal(512) == "1000"
+
+
+def test_int_to_hex_basic() -> None:
+    assert int_to_hex(0) == "0"
+    assert int_to_hex(10) == "a"
+    assert int_to_hex(15) == "f"
+    assert int_to_hex(16) == "10"
+    assert int_to_hex(255) == "ff"
+
+
+def test_int_to_hex_negative() -> None:
+    assert int_to_hex(-1) == "-1"
+    assert int_to_hex(-16) == "-10"
+    assert int_to_hex(-255) == "-ff"
+
+
+def test_int_to_hex_large_numbers() -> None:
+    assert int_to_hex(256) == "100"
+    assert int_to_hex(4095) == "fff"
+    assert int_to_hex(65535) == "ffff"
+
+
+def test_binary_to_int_basic() -> None:
+    assert binary_to_int("0") == 0
+    assert binary_to_int("1") == 1
+    assert binary_to_int("1010") == 10
+    assert binary_to_int("11111111") == 255
+
+
+def test_binary_to_int_with_prefix() -> None:
+    assert binary_to_int("0b0") == 0
+    assert binary_to_int("0b1010") == 10
+    assert binary_to_int("0b11111111") == 255
+
+
+def test_binary_to_int_negative() -> None:
+    assert binary_to_int("-1") == -1
+    assert binary_to_int("-1010") == -10
+    assert binary_to_int("-0b1010") == -10
+
+
+def test_binary_to_int_with_whitespace() -> None:
+    assert binary_to_int("  1010  ") == 10
+    assert binary_to_int("  0b1111  ") == 15
+
+
+def test_binary_to_int_invalid() -> None:
+    import pytest
+
+    with pytest.raises(ValueError):
+        binary_to_int("1010201")
+    with pytest.raises(ValueError):
+        binary_to_int("not_binary")
+
+
+def test_octal_to_int_basic() -> None:
+    assert octal_to_int("0") == 0
+    assert octal_to_int("10") == 8
+    assert octal_to_int("12") == 10
+    assert octal_to_int("100") == 64
+
+
+def test_octal_to_int_with_prefix() -> None:
+    assert octal_to_int("0o0") == 0
+    assert octal_to_int("0o10") == 8
+    assert octal_to_int("0o100") == 64
+
+
+def test_octal_to_int_negative() -> None:
+    assert octal_to_int("-1") == -1
+    assert octal_to_int("-10") == -8
+    assert octal_to_int("-0o12") == -10
+
+
+def test_octal_to_int_with_whitespace() -> None:
+    assert octal_to_int("  12  ") == 10
+    assert octal_to_int("  0o77  ") == 63
+
+
+def test_octal_to_int_invalid() -> None:
+    import pytest
+
+    with pytest.raises(ValueError):
+        octal_to_int("1289")
+    with pytest.raises(ValueError):
+        octal_to_int("not_octal")
+
+
+def test_hex_to_int_basic() -> None:
+    assert hex_to_int("0") == 0
+    assert hex_to_int("a") == 10
+    assert hex_to_int("f") == 15
+    assert hex_to_int("10") == 16
+    assert hex_to_int("ff") == 255
+
+
+def test_hex_to_int_uppercase() -> None:
+    assert hex_to_int("A") == 10
+    assert hex_to_int("F") == 15
+    assert hex_to_int("FF") == 255
+    assert hex_to_int("DEADBEEF") == 3735928559
+
+
+def test_hex_to_int_mixed_case() -> None:
+    assert hex_to_int("aB") == 171
+    assert hex_to_int("DeAdBeEf") == 3735928559
+
+
+def test_hex_to_int_with_prefix() -> None:
+    assert hex_to_int("0x0") == 0
+    assert hex_to_int("0xa") == 10
+    assert hex_to_int("0xff") == 255
+    assert hex_to_int("0xDEADBEEF") == 3735928559
+
+
+def test_hex_to_int_negative() -> None:
+    assert hex_to_int("-1") == -1
+    assert hex_to_int("-a") == -10
+    assert hex_to_int("-0xff") == -255
+
+
+def test_hex_to_int_with_whitespace() -> None:
+    assert hex_to_int("  ff  ") == 255
+    assert hex_to_int("  0xDEAD  ") == 57005
+
+
+def test_hex_to_int_invalid() -> None:
+    import pytest
+
+    with pytest.raises(ValueError):
+        hex_to_int("0xGG")
+    with pytest.raises(ValueError):
+        hex_to_int("not_hex")
+
+
+def test_int_to_binary_to_int_roundtrip() -> None:
+    for n in [0, 1, 10, 255, 1000, -1, -100]:
+        assert binary_to_int(int_to_binary(n)) == n
+
+
+def test_int_to_octal_to_int_roundtrip() -> None:
+    for n in [0, 1, 8, 64, 512, -1, -100]:
+        assert octal_to_int(int_to_octal(n)) == n
+
+
+def test_int_to_hex_to_int_roundtrip() -> None:
+    for n in [0, 1, 10, 255, 4095, 65535, -1, -100]:
+        assert hex_to_int(int_to_hex(n)) == n
