@@ -376,6 +376,25 @@ def hex_to_int(s: str) -> int:
     return tools.hex_to_int(s)
 
 
+@mcp.tool()
+def csv_escape(field: str) -> str:
+    """Escape a CSV field value according to RFC 4180.
+
+    If the field contains special characters (comma, newline, etc.), it is
+    wrapped in double quotes and internal quotes are doubled.
+    """
+    return tools.csv_escape(field)
+
+
+@mcp.tool()
+def csv_unescape(field: str) -> str:
+    """Unescape a CSV field value according to RFC 4180.
+
+    Removes outer quotes and unescapes doubled double quotes back to single.
+    """
+    return tools.csv_unescape(field)
+
+
 def main() -> None:
     """Run the MCP server over stdio."""
     mcp.run()

@@ -591,3 +591,35 @@ def hex_to_int(s: str) -> int:
         return int(s, 16)
     except ValueError as e:
         raise ValueError(f"Invalid hexadecimal string: {s}") from e
+
+
+def csv_escape(field: str) -> str:
+    """Escape a CSV field value according to RFC 4180.
+
+    If the field contains a comma, newline, carriage return, or double quote,
+    it is wrapped in double quotes. Double quotes inside the field are escaped
+    by doubling them.
+    """
+    if "," in field or "\n" in field or "\r" in field or '"' in field:
+        escaped = field.replace('"', '""')
+        return f'"{escaped}"'
+    return field
+
+
+def csv_unescape(field: str) -> str:
+    """Unescape a CSV field value according to RFC 4180.
+
+    If the field is wrapped in double quotes, removes them and unescapes
+    any doubled double quotes back to single quotes.
+    Raises ValueError if the field has mismatched quotes.
+    """
+    if not field:
+        return field
+    if field.startswith('"') and field.endswith('"'):
+        if len(field) < 2:
+            raise ValueError("Mismatched quotes in CSV field")
+        inner = field[1:-1]
+        return inner.replace('""', '"')
+    if '"' in field:
+        raise ValueError("Unquoted field contains double quote character")
+    return field

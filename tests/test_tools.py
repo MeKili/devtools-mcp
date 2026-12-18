@@ -2,6 +2,8 @@
 
 import re
 
+import pytest
+
 from devtools_mcp.tools import (
     ascii_codes_to_text,
     binary_to_int,
@@ -10,6 +12,8 @@ from devtools_mcp.tools import (
     char_count,
     count_substring,
     crc32_hex,
+    csv_escape,
+    csv_unescape,
     dedent,
     format_bytes,
     from_base32,
@@ -1658,3 +1662,73 @@ def test_int_to_octal_to_int_roundtrip() -> None:
 def test_int_to_hex_to_int_roundtrip() -> None:
     for n in [0, 1, 10, 255, 4095, 65535, -1, -100]:
         assert hex_to_int(int_to_hex(n)) == n
+
+
+def test_csv_escape_simple() -> None:
+    assert csv_escape("hello") == "hello"
+    assert csv_escape("simple text") == "simple text"
+
+
+def test_csv_escape_with_comma() -> None:
+    assert csv_escape("hello,world") == '"hello,world"'
+    assert csv_escape("a,b,c") == '"a,b,c"'
+
+
+def test_csv_escape_with_newline() -> None:
+    assert csv_escape("hello\nworld") == '"hello\nworld"'
+    assert csv_escape("line1\nline2\nline3") == '"line1\nline2\nline3"'
+
+
+def test_csv_escape_with_carriage_return() -> None:
+    assert csv_escape("hello\rworld") == '"hello\rworld"'
+    assert csv_escape("hello\r\nworld") == '"hello\r\nworld"'
+
+
+def test_csv_escape_with_quotes() -> None:
+    assert csv_escape('hello"world') == '"hello""world"'
+    assert csv_escape('"quoted"') == '"""quoted"""'
+    assert csv_escape('a"b"c') == '"a""b""c"'
+
+
+def test_csv_escape_with_multiple_issues() -> None:
+    assert csv_escape('hello,"world"\ntest') == '"hello,""world""\ntest"'
+
+
+def test_csv_unescape_simple() -> None:
+    assert csv_unescape("hello") == "hello"
+    assert csv_unescape("simple text") == "simple text"
+
+
+def test_csv_unescape_quoted() -> None:
+    assert csv_unescape('"hello,world"') == "hello,world"
+    assert csv_unescape('"hello\nworld"') == "hello\nworld"
+
+
+def test_csv_unescape_with_escaped_quotes() -> None:
+    assert csv_unescape('"hello""world"') == 'hello"world'
+    assert csv_unescape('"""quoted"""') == '"quoted"'
+    assert csv_unescape('"a""b""c"') == 'a"b"c'
+
+
+def test_csv_escape_unescape_roundtrip() -> None:
+    test_cases = [
+        "simple",
+        "hello,world",
+        "line1\nline2",
+        'quote"test',
+        "comma,and\nnewline",
+        'complex,"quoted",text\nwith"stuff',
+    ]
+    for original in test_cases:
+        escaped = csv_escape(original)
+        unescaped = csv_unescape(escaped)
+        assert unescaped == original
+
+
+def test_csv_unescape_error_unquoted_with_quotes() -> None:
+    with pytest.raises(ValueError):
+        csv_unescape('hello"world')
+
+
+def test_csv_unescape_empty() -> None:
+    assert csv_unescape("") == ""
