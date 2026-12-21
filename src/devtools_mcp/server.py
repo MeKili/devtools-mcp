@@ -80,6 +80,18 @@ def from_base32(data: str) -> str:
 
 
 @mcp.tool()
+def to_base85(text: str) -> str:
+    """Base85-encode text (ASCII85 encoding)."""
+    return tools.to_base85(text)
+
+
+@mcp.tool()
+def from_base85(data: str) -> str:
+    """Decode a base85 (ASCII85) string back to text."""
+    return tools.from_base85(data)
+
+
+@mcp.tool()
 def url_encode(text: str) -> str:
     """URL-encode text (percent-encoding special characters)."""
     return tools.url_encode(text)

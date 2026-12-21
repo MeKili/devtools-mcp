@@ -18,6 +18,7 @@ from devtools_mcp.tools import (
     format_bytes,
     from_base32,
     from_base64,
+    from_base85,
     hex_to_int,
     hex_to_text,
     html_escape,
@@ -52,6 +53,7 @@ from devtools_mcp.tools import (
     text_to_hex,
     to_base32,
     to_base64,
+    to_base85,
     to_camel_case,
     to_kebab_case,
     to_pascal_case,
@@ -1732,3 +1734,25 @@ def test_csv_unescape_error_unquoted_with_quotes() -> None:
 
 def test_csv_unescape_empty() -> None:
     assert csv_unescape("") == ""
+
+
+def test_to_base85() -> None:
+    assert to_base85("hello") == "BOu!rDZ"
+    assert to_base85("") == ""
+    assert to_base85("test") == "FCfN8"
+    assert to_base85("a") == "@/"
+
+
+def test_from_base85() -> None:
+    assert from_base85("BOu!rDZ") == "hello"
+    assert from_base85("") == ""
+    assert from_base85("FCfN8") == "test"
+    assert from_base85("@/") == "a"
+
+
+def test_to_base85_from_base85_roundtrip() -> None:
+    test_cases = ["hello world", "test", "123", "special!@#"]
+    for text in test_cases:
+        encoded = to_base85(text)
+        decoded = from_base85(encoded)
+        assert decoded == text

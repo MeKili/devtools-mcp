@@ -91,6 +91,19 @@ def from_base32(data: str) -> str:
     return base64.b32decode(data.encode("ascii")).decode("utf-8")
 
 
+def to_base85(text: str) -> str:
+    """Base85-encode ``text`` (UTF-8) and return an ASCII string.
+
+    Uses ASCII85 encoding, which is more space-efficient than base64.
+    """
+    return base64.a85encode(text.encode("utf-8")).decode("ascii")
+
+
+def from_base85(data: str) -> str:
+    """Decode a base85 (ASCII85) ``data`` string back to UTF-8 text."""
+    return base64.a85decode(data.encode("ascii")).decode("utf-8")
+
+
 def url_encode(text: str) -> str:
     """URL-encode ``text`` (percent-encoding special characters)."""
     return quote(text, safe="")
