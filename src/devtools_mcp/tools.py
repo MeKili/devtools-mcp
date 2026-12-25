@@ -636,3 +636,107 @@ def csv_unescape(field: str) -> str:
     if '"' in field:
         raise ValueError("Unquoted field contains double quote character")
     return field
+
+
+def escape_string(text: str) -> str:
+    """Convert actual escape characters to their escape sequences.
+
+    Converts special characters to their backslash-escaped representations:
+    - newline (\\n) -> \\\\n
+    - tab (\\t) -> \\\\t
+    - carriage return (\\r) -> \\\\r
+    - backslash (\\\\) -> \\\\\\\\
+    - double quote (") -> \\\\"
+    - single quote (') -> \\\\'
+    - null (\\x00) -> \\\\0
+    """
+    result = ""
+    for char in text:
+        if char == "\n":
+            result += "\\n"
+        elif char == "\t":
+            result += "\\t"
+        elif char == "\r":
+            result += "\\r"
+        elif char == "\\":
+            result += "\\\\"
+        elif char == '"':
+            result += '\\"'
+        elif char == "'":
+            result += "\\'"
+        elif char == "\x00":
+            result += "\\0"
+        else:
+            result += char
+    return result
+
+
+def unescape_string(text: str) -> str:
+    """Convert escape sequences to their actual characters.
+
+    Converts backslash-escaped sequences to their actual characters:
+    - \\\\n -> newline (\\n)
+    - \\\\t -> tab (\\t)
+    - \\\\r -> carriage return (\\r)
+    - \\\\\\\\ -> backslash (\\\\)
+    - \\\\" -> double quote (")
+    - \\\\' -> single quote (')
+    - \\\\0 -> null (\\x00)
+    - \\\\xHH -> hex character
+    - \\\\uHHHH -> unicode character
+
+    Raises ValueError if escape sequences are malformed.
+    """
+    result = ""
+    i = 0
+    while i < len(text):
+        if text[i] == "\\" and i + 1 < len(text):
+            next_char = text[i + 1]
+            if next_char == "n":
+                result += "\n"
+                i += 2
+            elif next_char == "t":
+                result += "\t"
+                i += 2
+            elif next_char == "r":
+                result += "\r"
+                i += 2
+            elif next_char == "\\":
+                result += "\\"
+                i += 2
+            elif next_char == '"':
+                result += '"'
+                i += 2
+            elif next_char == "'":
+                result += "'"
+                i += 2
+            elif next_char == "0":
+                result += "\x00"
+                i += 2
+            elif next_char == "x" and i + 3 < len(text):
+                try:
+                    hex_chars = text[i + 2 : i + 4]
+                    if len(hex_chars) == 2:
+                        result += chr(int(hex_chars, 16))
+                        i += 4
+                    else:
+                        raise ValueError(f"Invalid hex escape sequence at position {i}")
+                except ValueError as e:
+                    raise ValueError(f"Invalid hex escape sequence at position {i}") from e
+            elif next_char == "u" and i + 5 < len(text):
+                try:
+                    unicode_chars = text[i + 2 : i + 6]
+                    if len(unicode_chars) == 4:
+                        result += chr(int(unicode_chars, 16))
+                        i += 6
+                    else:
+                        raise ValueError(f"Invalid unicode escape sequence at position {i}")
+                except ValueError as e:
+                    raise ValueError(f"Invalid unicode escape sequence at position {i}") from e
+            else:
+                result += text[i]
+                i += 1
+        else:
+            result += text[i]
+            i += 1
+    return result

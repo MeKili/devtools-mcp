@@ -407,6 +407,24 @@ def csv_unescape(field: str) -> str:
     return tools.csv_unescape(field)
 
 
+@mcp.tool()
+def escape_string(text: str) -> str:
+    """Convert actual escape characters to their escape sequences.
+
+    Converts special characters to their backslash-escaped representations.
+    """
+    return tools.escape_string(text)
+
+
+@mcp.tool()
+def unescape_string(text: str) -> str:
+    """Convert escape sequences to their actual characters.
+
+    Converts backslash-escaped sequences to their actual characters.
+    """
+    return tools.unescape_string(text)
+
+
 def main() -> None:
     """Run the MCP server over stdio."""
     mcp.run()

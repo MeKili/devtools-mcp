@@ -15,6 +15,7 @@ from devtools_mcp.tools import (
     csv_escape,
     csv_unescape,
     dedent,
+    escape_string,
     format_bytes,
     from_base32,
     from_base64,
@@ -60,6 +61,7 @@ from devtools_mcp.tools import (
     to_snake_case,
     trim_string,
     truncate_string,
+    unescape_string,
     uppercase,
     url_decode,
     url_encode,
@@ -1756,3 +1758,82 @@ def test_to_base85_from_base85_roundtrip() -> None:
         encoded = to_base85(text)
         decoded = from_base85(encoded)
         assert decoded == text
+
+
+def test_escape_string_basic() -> None:
+    assert escape_string("hello") == "hello"
+    assert escape_string("hello\nworld") == "hello\\nworld"
+    assert escape_string("tab\there") == "tab\\there"
+    assert escape_string("line\r\nend") == "line\\r\\nend"
+
+
+def test_escape_string_special_chars() -> None:
+    assert escape_string("backslash\\here") == "backslash\\\\here"
+    assert escape_string('quote"me') == 'quote\\"me'
+    assert escape_string("apostrophe'here") == "apostrophe\\'here"
+    assert escape_string("null\x00byte") == "null\\0byte"
+
+
+def test_escape_string_empty() -> None:
+    assert escape_string("") == ""
+
+
+def test_escape_string_all_specials() -> None:
+    input_str = "\n\t\r\\\"'\x00"
+    expected = "\\n\\t\\r\\\\\\\"\\'\\0"
+    assert escape_string(input_str) == expected
+
+
+def test_unescape_string_basic() -> None:
+    assert unescape_string("hello") == "hello"
+    assert unescape_string("hello\\nworld") == "hello\nworld"
+    assert unescape_string("tab\\there") == "tab\there"
+    assert unescape_string("line\\r\\nend") == "line\r\nend"
+
+
+def test_unescape_string_special_chars() -> None:
+    assert unescape_string("backslash\\\\here") == "backslash\\here"
+    assert unescape_string('quote\\"me') == 'quote"me'
+    assert unescape_string("apostrophe\\'here") == "apostrophe'here"
+    assert unescape_string("null\\0byte") == "null\x00byte"
+
+
+def test_unescape_string_hex() -> None:
+    assert unescape_string("hex\\x41") == "hexA"
+    assert unescape_string("byte\\x00") == "byte\x00"
+    assert unescape_string("code\\xff") == "code\xff"
+
+
+def test_unescape_string_unicode() -> None:
+    assert unescape_string("unicode\\u0041") == "unicodeA"
+    assert unescape_string("emoji\\u263a") == "emoji\u263a"
+
+
+def test_unescape_string_empty() -> None:
+    assert unescape_string("") == ""
+
+
+def test_escape_unescape_roundtrip() -> None:
+    test_cases = [
+        "hello world",
+        "line\nbreak",
+        "tab\there",
+        "quote'test",
+        'double"quote',
+        "backslash\\path",
+        "null\x00byte",
+    ]
+    for text in test_cases:
+        escaped = escape_string(text)
+        unescaped = unescape_string(escaped)
+        assert unescaped == text
+
+
+def test_unescape_string_invalid_hex() -> None:
+    with pytest.raises(ValueError, match="Invalid hex escape"):
+        unescape_string("bad\\xGG")
+
+
+def test_unescape_string_invalid_unicode() -> None:
+    with pytest.raises(ValueError, match="Invalid unicode escape"):
+        unescape_string("bad\\uGGGG")
