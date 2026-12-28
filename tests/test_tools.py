@@ -15,6 +15,7 @@ from devtools_mcp.tools import (
     csv_escape,
     csv_unescape,
     dedent,
+    encode_query_string,
     escape_string,
     format_bytes,
     from_base32,
@@ -38,6 +39,7 @@ from devtools_mcp.tools import (
     md5_hex,
     normalize_whitespace,
     octal_to_int,
+    parse_query_string,
     regex_search,
     remove_consecutive_duplicate_lines,
     reverse_string,
@@ -1837,3 +1839,76 @@ def test_unescape_string_invalid_hex() -> None:
 def test_unescape_string_invalid_unicode() -> None:
     with pytest.raises(ValueError, match="Invalid unicode escape"):
         unescape_string("bad\\uGGGG")
+
+
+def test_parse_query_string_empty() -> None:
+    assert parse_query_string("") == {}
+    assert parse_query_string("   ") == {}
+
+
+def test_parse_query_string_single_param() -> None:
+    result = parse_query_string("name=John")
+    assert result == {"name": "John"}
+
+
+def test_parse_query_string_multiple_params() -> None:
+    result = parse_query_string("name=John&age=30&city=NYC")
+    assert result == {"name": "John", "age": "30", "city": "NYC"}
+
+
+def test_parse_query_string_multi_valued() -> None:
+    result = parse_query_string("hobby=coding&hobby=gaming&hobby=reading")
+    assert result == {"hobby": ["coding", "gaming", "reading"]}
+
+
+def test_parse_query_string_mixed_values() -> None:
+    result = parse_query_string("name=John&hobby=coding&hobby=gaming&age=30")
+    assert result["name"] == "John"
+    assert result["age"] == "30"
+    assert result["hobby"] == ["coding", "gaming"]
+
+
+def test_parse_query_string_with_encoded_chars() -> None:
+    result = parse_query_string("message=hello%20world&tag=foo%26bar")
+    assert result["message"] == "hello world"
+    assert result["tag"] == "foo&bar"
+
+
+def test_parse_query_string_empty_value() -> None:
+    result = parse_query_string("key=&other=value")
+    assert result == {"key": "", "other": "value"}
+
+
+def test_encode_query_string_empty() -> None:
+    assert encode_query_string({}) == ""
+
+
+def test_encode_query_string_single_param() -> None:
+    result = encode_query_string({"name": "John"})
+    assert result == "name=John"
+
+
+def test_encode_query_string_multiple_params() -> None:
+    result = encode_query_string({"name": "John", "age": "30"})
+    assert "name=John" in result
+    assert "age=30" in result
+    assert "&" in result
+
+
+def test_encode_query_string_multi_valued() -> None:
+    result = encode_query_string({"hobby": ["coding", "gaming", "reading"]})
+    assert result == "hobby=coding&hobby=gaming&hobby=reading"
+
+
+def test_encode_query_string_with_special_chars() -> None:
+    result = encode_query_string({"message": "hello world", "tag": "foo&bar"})
+    assert "hello+world" in result or "hello%20world" in result
+    assert "foo%26bar" in result
+
+
+def test_parse_encode_roundtrip() -> None:
+    original = "name=John&age=30&hobby=coding&hobby=gaming"
+    parsed = parse_query_string(original)
+    encoded = encode_query_string(parsed)
+    reparsed = parse_query_string(encoded)
+    assert parsed == reparsed

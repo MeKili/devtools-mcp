@@ -425,6 +425,25 @@ def unescape_string(text: str) -> str:
     return tools.unescape_string(text)
 
 
+@mcp.tool()
+def parse_query_string(query: str) -> dict[str, str | list[str]]:
+    """Parse a URL query string into a dictionary.
+
+    Handles both single-valued and multi-valued parameters.
+    Multi-valued parameters are returned as lists.
+    """
+    return tools.parse_query_string(query)
+
+
+@mcp.tool()
+def encode_query_string(params: dict[str, str | list[str]]) -> str:
+    """Encode a dictionary of parameters into a URL query string.
+
+    Multi-valued parameters should be provided as lists.
+    """
+    return tools.encode_query_string(params)
+
+
 def main() -> None:
     """Run the MCP server over stdio."""
     mcp.run()

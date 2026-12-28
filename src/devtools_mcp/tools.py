@@ -12,7 +12,7 @@ import textwrap
 import unicodedata
 import uuid
 from typing import TypedDict
-from urllib.parse import quote, unquote
+from urllib.parse import parse_qs, quote, unquote, urlencode
 
 
 class RegexMatch(TypedDict):
@@ -740,3 +740,54 @@ def unescape_string(text: str) -> str:
             result += text[i]
             i += 1
     return result
+
+
+def parse_query_string(query: str) -> dict[str, str | list[str]]:
+    """Parse a URL query string into a dictionary.
+
+    Handles both single-valued parameters (key=value) and multi-valued
+    parameters (key=value1&key=value2). Multi-valued parameters are returned
+    as lists.
+
+    Returns an empty dict if the query string is empty or only whitespace.
+    Raises ValueError if the query string is malformed.
+    """
+    if not query or not query.strip():
+        return {}
+
+    try:
+        parsed = parse_qs(query, keep_blank_values=True)
+        result: dict[str, str | list[str]] = {}
+        for key, values in parsed.items():
+            if len(values) == 1:
+                result[key] = values[0]
+            else:
+                result[key] = values
+        return result
+    except Exception as e:
+        raise ValueError(f"Invalid query string: {e}") from e
+
+
+def encode_query_string(params: dict[str, str | list[str]]) -> str:
+    """Encode a dictionary of parameters into a URL query string.
+
+    Converts a dictionary with string or list values into a percent-encoded
+    query string. Multi-valued parameters are repeated with the same key.
+
+    Returns an empty string if params is empty.
+    Raises ValueError if any parameter value is invalid.
+    """
+    if not params:
+        return ""
+
+    try:
+        flat_params: list[tuple[str, str]] = []
+        for key, value in params.items():
+            if isinstance(value, list):
+                for v in value:
+                    flat_params.append((key, str(v)))
+            else:
+                flat_params.append((key, str(value)))
+        return urlencode(flat_params)
+    except Exception as e:
+        raise ValueError(f"Invalid parameters: {e}") from e
