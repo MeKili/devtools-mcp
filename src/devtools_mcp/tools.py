@@ -163,6 +163,19 @@ def uuid4_str() -> str:
     return str(uuid.uuid4())
 
 
+def is_valid_uuid(text: str) -> bool:
+    """Check if a string is a valid UUID (any version).
+
+    Returns True if the string can be parsed as a UUID, False otherwise.
+    Accepts UUIDs with or without hyphens.
+    """
+    try:
+        uuid.UUID(text)
+        return True
+    except (ValueError, AttributeError, TypeError):
+        return False
+
+
 def text_to_hex(text: str) -> str:
     """Convert text (UTF-8) to hexadecimal representation."""
     return text.encode("utf-8").hex()

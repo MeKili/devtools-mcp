@@ -128,6 +128,15 @@ def uuid4_str() -> str:
 
 
 @mcp.tool()
+def is_valid_uuid(text: str) -> bool:
+    """Check if a string is a valid UUID (any version).
+
+    Returns True if valid, False otherwise. Accepts UUIDs with or without hyphens.
+    """
+    return tools.is_valid_uuid(text)
+
+
+@mcp.tool()
 def text_to_hex(text: str) -> str:
     """Convert text (UTF-8) to hexadecimal representation."""
     return tools.text_to_hex(text)

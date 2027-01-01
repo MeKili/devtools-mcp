@@ -29,6 +29,7 @@ from devtools_mcp.tools import (
     int_to_binary,
     int_to_hex,
     int_to_octal,
+    is_valid_uuid,
     join_strings,
     json_minify,
     json_pretty_print,
@@ -275,6 +276,43 @@ def test_uuid4_str_uniqueness() -> None:
     uuid1 = uuid4_str()
     uuid2 = uuid4_str()
     assert uuid1 != uuid2
+
+
+def test_is_valid_uuid_valid() -> None:
+    assert is_valid_uuid("550e8400-e29b-41d4-a716-446655440000")
+    assert is_valid_uuid("00000000-0000-0000-0000-000000000000")
+
+
+def test_is_valid_uuid_valid_no_hyphens() -> None:
+    assert is_valid_uuid("550e8400e29b41d4a716446655440000")
+
+
+def test_is_valid_uuid_valid_uppercase() -> None:
+    assert is_valid_uuid("550E8400-E29B-41D4-A716-446655440000")
+
+
+def test_is_valid_uuid_valid_mixed_case() -> None:
+    assert is_valid_uuid("550e8400-E29b-41d4-A716-446655440000")
+
+
+def test_is_valid_uuid_invalid_format() -> None:
+    assert not is_valid_uuid("invalid")
+    assert not is_valid_uuid("550e8400-e29b-41d4-a716")
+    assert not is_valid_uuid("550e8400-e29b-41d4-a716-44665544000")
+
+
+def test_is_valid_uuid_invalid_characters() -> None:
+    assert not is_valid_uuid("550e8400-e29b-41d4-a716-44665544000z")
+    assert not is_valid_uuid("550g8400-e29b-41d4-a716-446655440000")
+
+
+def test_is_valid_uuid_empty() -> None:
+    assert not is_valid_uuid("")
+
+
+def test_is_valid_uuid_generated() -> None:
+    generated = uuid4_str()
+    assert is_valid_uuid(generated)
 
 
 def test_text_to_hex_basic() -> None:
